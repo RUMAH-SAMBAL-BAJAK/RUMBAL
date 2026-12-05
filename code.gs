@@ -1,5 +1,11 @@
 /**
  * Code.gs - Backend Rumah Sambal Bajak
+ *
+ * Fitur utama:
+ * - Sinkronisasi status buka/tutup toko, status buka/tutup PO tiap varian, dan foto produk kustom.
+ * - Penerimaan & penyimpanan pesanan Pre-Order (PO) lengkap dengan GPS, jarak (km), dan ongkir (Rp 2.000/km).
+ * - Manajemen status lunas, penghapusan/reset pesanan, serta pengiriman rekap ke email.
+ *
  * Petunjuk deploy:
  * 1. Tempelkan seluruh kode ini ke Code.gs di Google Apps Script.
  * 2. Klik Deploy > New deployment > Web app (atau Manage deployments > Edit > New version).
@@ -26,24 +32,37 @@ const MENU_CATALOG = {
 const SHEET_CONFIG_NAME = 'Config';
 const SHEET_ORDERS_NAME = 'Orders';
 
+/**
+ * Mengembalikan respons JSON terstandar untuk Web App Google Apps Script.
+ */
 function jsonOut_(obj) {
   return ContentService
     .createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+/**
+ * Mengambil atau membuat Google Spreadsheet penyimpanan data Rumah Sambal Bajak.
+ */
 function getSpreadsheet_() {
-  if (FIXED_SPREADSHEET_ID && String(FIXED_SPREADSHEET_ID).trim() !== '') {
-    return SpreadsheetApp.openById(String(FIXED_SPREADSHEET_ID).trim());
+  try {
+    if (FIXED_SPREADSHEET_ID && String(FIXED_SPREADSHEET_ID).trim() !== '') {
+      return SpreadsheetApp.openById(String(FIXED_SPREADSHEET_ID).trim());
+    }
+  } catch (e) {
+    throw new Error('FIXED_SPREADSHEET_ID tidak valid atau tidak dapat diakses: ' + e.message);
   }
 
   const props = PropertiesService.getScriptProperties();
-  const savedId = props.getProperty('UYIK_SPREADSHEET_ID');
+  const savedId = props.getProperty('RSB_SPREADSHEET_ID') || props.getProperty('UYIK_SPREADSHEET_ID');
 
   if (savedId) {
     try {
-      return SpreadsheetApp.openById(savedId);
+      const ss = SpreadsheetApp.openById(savedId);
+      props.setProperty('RSB_SPREADSHEET_ID', savedId);
+      return ss;
     } catch (e) {
+      props.deleteProperty('RSB_SPREADSHEET_ID');
       props.deleteProperty('UYIK_SPREADSHEET_ID');
     }
   }
@@ -51,18 +70,21 @@ function getSpreadsheet_() {
   try {
     const active = SpreadsheetApp.getActiveSpreadsheet();
     if (active) {
-      props.setProperty('UYIK_SPREADSHEET_ID', active.getId());
+      props.setProperty('RSB_SPREADSHEET_ID', active.getId());
       return active;
     }
   } catch (e) {
-    // Abaikan jika script berdiri sendiri (standalone)
+    // Abaikan jika skrip berjalan secara standalone tanpa spreadsheet aktif
   }
 
   const created = SpreadsheetApp.create('DB Rumah Sambal Bajak');
-  props.setProperty('UYIK_SPREADSHEET_ID', created.getId());
+  props.setProperty('RSB_SPREADSHEET_ID', created.getId());
   return created;
 }
 
+/**
+ * Mengambil atau menginisialisasi sheet Config.
+ */
 function getConfigSheet_() {
   const ss = getSpreadsheet_();
   let sheet = ss.getSheetByName(SHEET_CONFIG_NAME);
@@ -85,6 +107,9 @@ function getConfigSheet_() {
   return sheet;
 }
 
+/**
+ * Mengambil atau menginisialisasi sheet Orders dengan header lengkap.
+ */
 function getOrdersSheet_() {
   const ss = getSpreadsheet_();
   let sheet = ss.getSheetByName(SHEET_ORDERS_NAME);
@@ -121,7 +146,7 @@ function getOrdersSheet_() {
 }
 
 /**
- * Membaca customImages dari kolom terpisah (baris 3-6) agar tidak melebihi batas 50.000 karakter per sel Google Sheets
+ * Membaca customImages dari baris 3-6 agar tidak melebihi batas 50.000 karakter per sel.
  */
 function readImagesFromSheet_(sheet) {
   const imgs = { cumi: '', tongkol: '', daging: '', ayam: '' };
@@ -139,21 +164,26 @@ function readImagesFromSheet_(sheet) {
       });
     }
   } catch (e) {
-    // Abaikan jika belum ada baris gambar
+    // Abaikan jika baris gambar belum tersedia
   }
   return imgs;
 }
 
+/**
+ * Menulis customImages ke baris 3-6 sheet Config.
+ */
 function writeImagesToSheet_(sheet, imagesObj) {
   const ids = ['cumi', 'tongkol', 'daging', 'ayam'];
   const rows = ids.map(id => {
     const val = imagesObj && typeof imagesObj[id] === 'string' ? imagesObj[id] : '';
-    // Batasi maksimal 49.000 karakter agar aman di dalam 1 sel Google Sheets
     return ['img_' + id, val.length <= 49000 ? val : ''];
   });
   sheet.getRange('A3:B6').setValues(rows);
 }
 
+/**
+ * Membaca konfigurasi toko, status PO tiap menu, dan foto produk kustom.
+ */
 function readConfig_() {
   const fallback = {
     isStoreOpen: true,
@@ -191,6 +221,9 @@ function readConfig_() {
   }
 }
 
+/**
+ * Menyimpan perubahan konfigurasi toko, status PO menu, dan foto produk kustom.
+ */
 function writeConfig_(cfg) {
   const sheet = getConfigSheet_();
   const current = readConfig_();
@@ -227,11 +260,17 @@ function writeConfig_(cfg) {
   };
 }
 
+/**
+ * Memformat angka menjadi format Rupiah Indonesia.
+ */
 function formatRupiah_(num) {
   const n = Number(num) || 0;
   return 'Rp ' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }
 
+/**
+ * Membaca seluruh pesanan dari sheet Orders, diurutkan dari yang terbaru.
+ */
 function readOrders_() {
   const sheet = getOrdersSheet_();
   const lastRow = sheet.getLastRow();
@@ -287,10 +326,13 @@ function readOrders_() {
   return orders;
 }
 
+/**
+ * Memvalidasi dan menyimpan pesanan baru ke sheet Orders.
+ */
 function createOrder_(rawOrder) {
   const cfg = readConfig_();
   if (!cfg.isStoreOpen) {
-    return { ok: false, message: 'Maaf, toko sedang tutup.' };
+    return { ok: false, message: 'Maaf, Rumah Sambal Bajak sedang tutup.' };
   }
 
   const src = rawOrder || {};
@@ -393,6 +435,9 @@ function createOrder_(rawOrder) {
   return { ok: true, order };
 }
 
+/**
+ * Mengubah status lunas/belum lunas berdasarkan ID pesanan.
+ */
 function togglePaidById_(orderId) {
   const sheet = getOrdersSheet_();
   const lastRow = sheet.getLastRow();
@@ -410,6 +455,9 @@ function togglePaidById_(orderId) {
   return false;
 }
 
+/**
+ * Menghapus satu baris pesanan berdasarkan ID pesanan.
+ */
 function deleteOrderById_(orderId) {
   const sheet = getOrdersSheet_();
   const lastRow = sheet.getLastRow();
@@ -425,6 +473,9 @@ function deleteOrderById_(orderId) {
   return false;
 }
 
+/**
+ * Menghapus seluruh data pesanan pada sheet Orders.
+ */
 function resetOrders_() {
   const sheet = getOrdersSheet_();
   const lastRow = sheet.getLastRow();
@@ -433,6 +484,9 @@ function resetOrders_() {
   }
 }
 
+/**
+ * Mengirimkan rekap pesanan PO Rumah Sambal Bajak ke email tujuan.
+ */
 function emailRekap_() {
   const orders = readOrders_();
   const totals = { cumi: 0, tongkol: 0, daging: 0, ayam: 0 };
@@ -496,10 +550,16 @@ function emailRekap_() {
   });
 }
 
+/**
+ * Memeriksa kredensial password Portal Bakul.
+ */
 function checkAuth_(pwd) {
   return String(pwd || '') === BAKUL_PASSWORD;
 }
 
+/**
+ * Mengarahkan aksi GET/POST ke handler terkait.
+ */
 function dispatch_(action, body) {
   const data = body || {};
 
@@ -569,6 +629,9 @@ function dispatch_(action, body) {
   return { ok: false, error: 'unknown_action', message: 'Aksi tidak dikenal: ' + action };
 }
 
+/**
+ * Handler HTTP GET Web App.
+ */
 function doGet(e) {
   try {
     const params = (e && e.parameter) || {};
@@ -583,6 +646,9 @@ function doGet(e) {
   }
 }
 
+/**
+ * Handler HTTP POST Web App dengan ScriptLock agar penulisan data aman dari bentrok.
+ */
 function doPost(e) {
   const lock = LockService.getScriptLock();
   const locked = lock.tryLock(10000);
