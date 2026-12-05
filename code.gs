@@ -23,10 +23,10 @@ const TIMEZONE = 'Asia/Makassar';
 const FIXED_SPREADSHEET_ID = '';
 
 const MENU_CATALOG = {
-  cumi:    { id: 'cumi',    name: 'Sambal Bajak Baby Cumi', price: 43000 },
-  tongkol: { id: 'tongkol', name: 'Sambal Bajak Tongkol',    price: 35000 },
-  daging:  { id: 'daging',  name: 'Sambal Bajak Daging',    price: 51000 },
-  ayam:    { id: 'ayam',    name: 'Sambal Bajak Ayam',      price: 35000 }
+  cumi:    { id: 'cumi',    name: 'Sambal Bajak Baby Cumi',    price: 43000 },
+  tongkol: { id: 'tongkol', name: 'Sambal Bajak Ikan Tongkol', price: 35000 },
+  daging:  { id: 'daging',  name: 'Sambal Bajak Daging Sapi',  price: 51000 },
+  ayam:    { id: 'ayam',    name: 'Sambal Bajak Daging Ayam',  price: 35000 }
 };
 
 const SHEET_CONFIG_NAME = 'Config';
@@ -175,15 +175,13 @@ function readImagesFromSheet_(sheet) {
 function writeImagesToSheet_(sheet, imagesObj) {
   const ids = ['cumi', 'tongkol', 'daging', 'ayam'];
   const rows = ids.map(id => {
-    const val = imagesObj && typeof imagesObj[id] === 'string' ? imagesObj[id] : '';
-    return ['img_' + id, val.length <= 49000 ? val : ''];
+    const val = imagesObj && typeof imagesObj[id] === 'string' ? imagesObj[id].trim() : '';
+    const isSafeVal = !val || val.length <= 49000;
+    return ['img_' + id, isSafeVal ? val : ''];
   });
   sheet.getRange('A3:B6').setValues(rows);
 }
 
-/**
- * Membaca konfigurasi toko, status PO tiap menu, dan foto produk kustom.
- */
 function readConfig_() {
   const fallback = {
     isStoreOpen: true,
@@ -227,14 +225,14 @@ function readConfig_() {
 function writeConfig_(cfg) {
   const sheet = getConfigSheet_();
   const current = readConfig_();
-  const ms = (cfg && cfg.menuStatus) || {};
-  const incomingImgs = (cfg && cfg.customImages) || null;
+  const ms = (cfg && cfg.menuStatus && typeof cfg.menuStatus === 'object') ? cfg.menuStatus : {};
+  const incomingImgs = (cfg && cfg.customImages && typeof cfg.customImages === 'object') ? cfg.customImages : null;
 
   const nextImages = {
-    cumi: incomingImgs && typeof incomingImgs.cumi === 'string' ? incomingImgs.cumi : current.customImages.cumi,
-    tongkol: incomingImgs && typeof incomingImgs.tongkol === 'string' ? incomingImgs.tongkol : current.customImages.tongkol,
-    daging: incomingImgs && typeof incomingImgs.daging === 'string' ? incomingImgs.daging : current.customImages.daging,
-    ayam: incomingImgs && typeof incomingImgs.ayam === 'string' ? incomingImgs.ayam : current.customImages.ayam
+    cumi: incomingImgs && typeof incomingImgs.cumi === 'string' ? incomingImgs.cumi.trim() : current.customImages.cumi,
+    tongkol: incomingImgs && typeof incomingImgs.tongkol === 'string' ? incomingImgs.tongkol.trim() : current.customImages.tongkol,
+    daging: incomingImgs && typeof incomingImgs.daging === 'string' ? incomingImgs.daging.trim() : current.customImages.daging,
+    ayam: incomingImgs && typeof incomingImgs.ayam === 'string' ? incomingImgs.ayam.trim() : current.customImages.ayam
   };
 
   const baseConfig = {
@@ -343,13 +341,21 @@ function createOrder_(rawOrder) {
   }
 
   const rawItems = Array.isArray(src.items) ? src.items : [];
+  const mergedQty = {};
+  rawItems.forEach(it => {
+    const id = String((it && it.id) || '').trim();
+    const qty = parseInt(it && it.qty, 10);
+    if (MENU_CATALOG[id] && !isNaN(qty) && qty > 0) {
+      mergedQty[id] = Math.min(99, (mergedQty[id] || 0) + qty);
+    }
+  });
+
   const items = [];
   let totalQty = 0;
   let subtotalFood = 0;
 
-  rawItems.forEach(it => {
-    const id = String((it && it.id) || '').trim();
-    const qty = Math.max(0, parseInt(it && it.qty, 10) || 0);
+  Object.keys(mergedQty).forEach(id => {
+    const qty = mergedQty[id];
     const cat = MENU_CATALOG[id];
     const open = Boolean(cfg.menuStatus && cfg.menuStatus[id]);
 
@@ -372,7 +378,10 @@ function createOrder_(rawOrder) {
   }
 
   const deliveryMethod = src.deliveryMethod === 'Diantar' ? 'Diantar' : 'Diambil di Tempat';
-  const distanceKm = deliveryMethod === 'Diantar' ? Math.max(0, Number(src.distanceKm) || 0) : 0;
+  const rawDistance = Number(src.distanceKm);
+  const distanceKm = deliveryMethod === 'Diantar'
+    ? (isNaN(rawDistance) || rawDistance < 0 ? 0 : Math.min(200, rawDistance))
+    : 0;
   const shippingCost = deliveryMethod === 'Diantar' ? Math.ceil(distanceKm) * SHIPPING_RATE_PER_KM : 0;
 
   const hasLat = deliveryMethod === 'Diantar' && src.gpsLat !== null && src.gpsLat !== undefined && src.gpsLat !== '' && !isNaN(Number(src.gpsLat));
@@ -505,7 +514,7 @@ function emailRekap_() {
       if (totals[it.id] !== undefined) totals[it.id] += Number(it.qty) || 0;
     });
 
-    const itemsStr = o.items.map(it => `${it.name.replace('Sambal Bajak ', '')} x${it.qty}`).join(', ');
+    const itemsStr = o.items.map(it => `${it.name.replace(/^sambal bajak\s+/i, '')} x${it.qty}`).join(', ');
     const shipStr = o.deliveryMethod === 'Diantar'
       ? `Diantar (${o.distanceKm.toFixed(1)} km, Ongkir ${formatRupiah_(o.shippingCost)})`
       : 'Diambil di Tempat';
@@ -531,10 +540,10 @@ function emailRekap_() {
       '============================================================',
       '',
       'RINGKASAN PRODUKSI DAPUR:',
-      `- Sambal Bajak Baby Cumi : ${totals.cumi} botol`,
-      `- Sambal Bajak Tongkol   : ${totals.tongkol} botol`,
-      `- Sambal Bajak Daging    : ${totals.daging} botol`,
-      `- Sambal Bajak Ayam      : ${totals.ayam} botol`,
+      `- Sambal Bajak Baby Cumi    : ${totals.cumi} botol`,
+      `- Sambal Bajak Ikan Tongkol : ${totals.tongkol} botol`,
+      `- Sambal Bajak Daging Sapi  : ${totals.daging} botol`,
+      `- Sambal Bajak Daging Ayam  : ${totals.ayam} botol`,
       '',
       'RINGKASAN PEMBAYARAN & ONGKIR:',
       `- Total Ongkos Kirim     : ${formatRupiah_(ongkir)}`,
@@ -554,12 +563,10 @@ function emailRekap_() {
  * Memeriksa kredensial password Portal Bakul.
  */
 function checkAuth_(pwd) {
-  return String(pwd || '') === BAKUL_PASSWORD;
+  if (typeof pwd !== 'string' || !pwd) return false;
+  return pwd === BAKUL_PASSWORD;
 }
 
-/**
- * Mengarahkan aksi GET/POST ke handler terkait.
- */
 function dispatch_(action, body) {
   const data = body || {};
 
