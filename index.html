@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rumah Sambal Bajak Ibu Uyik — Pre-Order Sambal Rumahan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #FFF8F1;
+      --bg-card: #FFFFFF;
+      --chili-deep: #7F1D1D;
+      --chili-main: #B91C1C;
+      --chili-bright: #DC2626;
+      --turmeric: #D97706;
+      --turmeric-soft: #FEF3C7;
+      --ink-main: #2A120D;
+      --ink-muted: #6B443B;
+      --border-warm: #F3D9C6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--ink-main);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(220, 38, 38, 0.06) 0%, transparent 38%),
+        radial-gradient(circle at 88% 14%, rgba(217, 119, 6, 0.08) 0%, transparent 42%);
+    }
+
+    .font-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    .card-warm {
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      box-shadow: 0 10px 30px -12px rgba(127, 29, 29, 0.12);
+    }
+
+    .btn-chili {
+      background: linear-gradient(135deg, #B91C1C 0%, #7F1D1D 100%);
+      color: #FFFFFF;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-chili:hover:not(:disabled) {
+      filter: brightness(1.06);
+      box-shadow: 0 10px 20px -8px rgba(153, 27, 27, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .btn-chili:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-chili:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .toast-enter {
+      animation: toastSlideUp 0.25s ease-out forwards;
+    }
+
+    @keyframes toastSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="pb-16">
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#F3D9C6]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#DC2626] to-[#7F1D1D] text-white flex items-center justify-center font-display font-bold text-lg shadow-sm shrink-0">
+          🌶️
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-display font-bold text-base sm:text-lg text-[#2A120D] truncate">Rumah Sambal Bajak Ibu Uyik</span>
+            <span id="storeStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 shrink-0">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              PO Dibuka
+            </span>
+          </div>
+          <p class="text-xs text-[#6B443B] truncate hidden sm:block">Masakan rumahan fresh dimasak per batch • Ongkir Rp 2.000/km (pembulatan ke atas)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="syncIndicator" class="hidden md:inline-flex items-center gap-1.5 text-xs text-[#6B443B] bg-[#FFF8F1] border border-[#F3D9C6] px-2.5 py-1 rounded-lg">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          Sinkron aktif
+        </span>
+        <button
+          id="tabCustomerBtn"
+          type="button"
+          onclick="switchView('customer')"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-[#7F1D1D] text-white shadow-sm cursor-pointer"
+        >
+          Pesan Sambal
+        </button>
+        <button
+          id="tabBakulBtn"
+          type="button"
+          onclick="switchView('bakul')"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-[#FFF8F1] text-[#7F1D1D] border border-[#E8C3A9] hover:bg-[#FDECE0] cursor-pointer"
+        >
+          Portal Bakul
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+    <!-- Hero Showcase Banner -->
+    <section class="card-warm rounded-3xl p-5 sm:p-8 overflow-hidden relative">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-7 space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-xs font-semibold">
+            <span>🔥</span>
+            <span>Bumbu Bajak Khas Dapur Ibu Uyik</span>
+          </div>
+          <h1 class="font-display text-2xl sm:text-4xl font-extrabold text-[#2A120D] leading-tight">
+            Pedas Gurih Meresap Sampai Ke Lauk
+          </h1>
+          <p class="text-sm sm:text-base text-[#6B443B] max-w-2xl leading-relaxed">
+            Tersedia 4 varian favorit: <strong>Baby Cumi</strong>, <strong>Tongkol</strong>, <strong>Daging</strong>, dan <strong>Ayam</strong>.
+            Bisa diambil langsung ke dapur atau diantar ke lokasi Anda.
+          </p>
+          <div id="storeClosedBanner" class="hidden p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-sm font-medium">
+            ⚠️ Saat ini sesi Pre-Order sedang <strong>DITUTUP</strong>. Anda tetap dapat melihat katalog sambal, namun pemesanan baru sementara dihentikan.
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="grid grid-cols-4 gap-2.5 sm:gap-3" id="bannerJarsGrid">
+            <!-- Diisi otomatis oleh renderBannerJars() -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAMPILAN PELANGGAN ==================== -->
+    <section id="customerView" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Katalog Menu PO (7 Kolom) -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-display text-xl sm:text-2xl font-bold text-[#2A120D]">Pilih Varian Sambal PO</h2>
+              <p class="text-xs sm:text-sm text-[#6B443B]">Atur jumlah botol sesuai keinginan Anda</p>
+            </div>
+            <button
+              type="button"
+              onclick="clearCart()"
+              class="text-xs font-semibold text-[#B91C1C] hover:underline cursor-pointer"
+            >
+              Reset Jumlah
+            </button>
+          </div>
+
+          <div id="menuCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Diisi otomatis oleh renderCustomerView() -->
+          </div>
+        </div>
+
+        <!-- Form Pemesanan & Ringkasan (5 Kolom) -->
+        <div class="lg:col-span-5 card-warm rounded-3xl p-5 sm:p-6 space-y-5 lg:sticky lg:top-20">
+          <div class="border-b border-[#F3D9C6] pb-3">
+            <h2 class="font-display text-xl font-bold text-[#2A120D]">Form Pemesanan PO</h2>
+            <p class="text-xs text-[#6B443B]">Lengkapi data kontak, pengiriman, dan pembayaran</p>
+          </div>
+
+          <form id="orderForm" onsubmit="submitOrder(event)" class="space-y-4">
+            <div>
+              <label for="customerName" class="block text-xs font-bold uppercase tracking-wider text-[#6B443B] mb-1.5">
+                Nama Lengkap <span class="text-red-600">*</span>
+              </label>
+              <input
+                id="customerName"
+                type="text"
+                required
+                placeholder="Contoh: Siti Rahmawati"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-[#E8C3A9] bg-[#FFFDFB] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]/30 focus:border-[#B91C1C]"
+              />
+            </div>
+
+            <div>
+              <label for="customerPhone" class="block text-xs font-bold uppercase tracking-wider text-[#6B443B] mb-1.5">
+                No. WhatsApp / Telepon <span class="text-red-600">*</span>
+              </label>
+              <input
+                id="customerPhone"
+                type="tel"
+                required
+                placeholder="Contoh: 081234567890"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-[#E8C3A9] bg-[#FFFDFB] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]/30 focus:border-[#B91C1C]"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-[#6B443B] mb-1.5">
+                Metode Pengambilan
+              </label>
+              <div class="grid grid-cols-2 gap-2.5">
+                <label class="flex items-center gap-2 p-3 rounded-xl border border-[#E8C3A9] bg-[#FFFDFB] cursor-pointer text-xs sm:text-sm font-semibold">
+                  <input
+                    type="radio"
+                    name="deliveryMethod"
+                    value="Diambil di Tempat"
+                    checked
+                    onchange="handleDeliveryMethodChange()"
+                    class="accent-[#B91C1C]"
+                  />
+                  <span>Ambil di Tempat</span>
+                </label>
+                <label class="flex items-center gap-2 p-3 rounded-xl border border-[#E8C3A9] bg-[#FFFDFB] cursor-pointer text-xs sm:text-sm font-semibold">
+                  <input
+                    type="radio"
+                    name="deliveryMethod"
+                    value="Diantar"
+                    onchange="handleDeliveryMethodChange()"
+                    class="accent-[#B91C1C]"
+                  />
+                  <span>Diantar Kurir</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Blok Pengantaran -->
+            <div id="deliveryFields" class="hidden space-y-3 p-3.5 rounded-2xl bg-[#FFF8F1] border border-[#F3D9C6]">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <label for="distanceKm" class="text-xs font-bold text-[#6B443B]">
+                    Jarak Pengantaran (km)
+                  </label>
+                  <button
+                    type="button"
+                    onclick="captureGpsLocation()"
+                    class="text-xs font-semibold text-[#B91C1C] hover:underline cursor-pointer"
+                  >
+                    📍 Ambil Lokasi GPS
+                  </button>
+                </div>
+                <input
+                  id="distanceKm"
+                  type="number"
+                  min="0"
+                  step="0.1"
+                  value="0"
+                  oninput="updateOrderSummary()"
+                  class="w-full px-3.5 py-2 rounded-xl border border-[#E8C3A9] bg-white text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-[#B91C1C]/30"
+                />
+                <p id="gpsStatusText" class="text-[11px] text-[#6B443B] mt-1">
+                  Tarif ongkir Rp 2.000 / km (dibulatkan ke atas per km).
+                </p>
+              </div>
+
+              <div>
+                <label for="deliveryAddress" class="block text-xs font-bold text-[#6B443B] mb-1.5">
+                  Alamat Lengkap / Patokan
+                </label>
+                <textarea
+                  id="deliveryAddress"
+                  rows="2"
+                  placeholder="Nama jalan, nomor rumah, RT/RW, atau patokan..."
+                  class="w-full px-3.5 py-2 rounded-xl border border-[#E8C3A9] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]/30"
+                ></textarea>
+              </div>
+            </div>
+
+            <div>
+              <label for="paymentMethod" class="block text-xs font-bold uppercase tracking-wider text-[#6B443B] mb-1.5">
+                Metode Pembayaran
+              </label>
+              <select
+                id="paymentMethod"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-[#E8C3A9] bg-[#FFFDFB] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#B91C1C]/30"
+              >
+                <option value="Transfer BRI">Transfer Bank BRI</option>
+                <option value="Cash">Tunai / Cash</option>
+              </select>
+            </div>
+
+            <!-- Rincian Biaya -->
+            <div class="rounded-2xl bg-[#FFF8F1] border border-[#F3D9C6] p-4 space-y-2 text-sm">
+              <div id="cartItemsPreview" class="space-y-1 text-xs text-[#6B443B] pb-2 border-b border-[#F3D9C6]">
+                Belum ada sambal dipilih.
+              </div>
+              <div class="flex justify-between text-xs sm:text-sm">
+                <span class="text-[#6B443B]">Subtotal Sambal (<span id="summaryQty" class="tabular-nums font-semibold">0</span> botol)</span>
+                <span id="summarySubtotal" class="font-semibold tabular-nums">Rp 0</span>
+              </div>
+              <div class="flex justify-between text-xs sm:text-sm">
+                <span class="text-[#6B443B]">Ongkos Kirim</span>
+                <span id="summaryShipping" class="font-semibold tabular-nums">Rp 0</span>
+              </div>
+              <div class="flex justify-between text-base font-extrabold text-[#7F1D1D] pt-2 border-t border-[#E8C3A9]">
+                <span>Total Pembayaran</span>
+                <span id="summaryTotal" class="tabular-nums">Rp 0</span>
+              </div>
+            </div>
+
+            <button
+              id="submitOrderBtn"
+              type="submit"
+              class="w-full py-3.5 px-5 rounded-2xl btn-chili font-bold text-sm sm:text-base shadow-md cursor-pointer"
+            >
+              Kirim Pesanan Pre-Order
+            </button>
+          </form>
+
+          <!-- Konfirmasi Pesanan Terakhir -->
+          <div id="lastOrderReceipt" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200 p-4 space-y-2 text-xs sm:text-sm text-emerald-950"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PORTAL BAKUL ==================== -->
+    <section id="bakulView" class="hidden space-y-6">
+      <!-- Login Gate -->
+      <div id="bakulLoginCard" class="max-w-md mx-auto card-warm rounded-3xl p-6 sm:p-8 space-y-4">
+        <div class="text-center space-y-1">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-[#FEF3C7] text-[#92400E] flex items-center justify-center text-2xl">
+            🔐
+          </div>
+          <h2 class="font-display text-2xl font-bold text-[#2A120D]">Login Portal Bakul</h2>
+          <p class="text-xs sm:text-sm text-[#6B443B]">Kelola status PO, foto varian sambal, dan rekap pesanan masuk</p>
+        </div>
+
+        <form onsubmit="loginBakul(event)" class="space-y-4">
+          <div>
+            <label for="bakulPasswordInput" class="block text-xs font-bold uppercase tracking-wider text-[#6B443B] mb-1.5">
+              Password Portal Bakul
+            </label>
+            <input
+              id="bakulPasswordInput"
+              type="password"
+              required
+              placeholder="Masukkan password bakul..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-[#E8C3A9] bg-[#FFFDFB] text-sm focus:outline-none focus:ring-2 focus:ring-[#B91C1C]/30"
+            />
+          </div>
+          <button
+            type="submit"
+            class="w-full py-3 px-4 rounded-xl btn-chili font-bold text-sm cursor-pointer"
+          >
+            Masuk ke Portal Bakul
+          </button>
+        </form>
+      </div>
+
+      <!-- Dashboard Bakul (Setelah Login) -->
+      <div id="bakulDashboard" class="hidden space-y-6">
+        <!-- Bar Aksi Utama -->
+        <div class="card-warm rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-[#2A120D]">Dashboard Dapur & Pre-Order</h2>
+            <p class="text-xs sm:text-sm text-[#6B443B]">Atur buka/tutup PO, ketersediaan varian, foto produk, serta daftar pesanan</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onclick="refreshOrders(true)"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#FFF8F1] text-[#2A120D] border border-[#E8C3A9] hover:bg-[#FDECE0] cursor-pointer"
+            >
+              🔄 Refresh Data
+            </button>
+            <button
+              type="button"
+              onclick="sendRekapEmail()"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200 cursor-pointer"
+            >
+              ✉️ Kirim Rekap Email
+            </button>
+            <button
+              type="button"
+              onclick="confirmResetOrders()"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 cursor-pointer"
+            >
+              🗑️ Reset Semua PO
+            </button>
+            <button
+              type="button"
+              onclick="logoutBakul()"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 cursor-pointer"
+            >
+              Keluar
+            </button>
+          </div>
+        </div>
+
+        <!-- Ringkasan Statistik -->
+        <div id="bakulStatsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Diisi otomatis oleh renderBakulPortal() -->
+        </div>
+
+        <!-- Pengaturan Toko & Status Varian -->
+        <div class="card-warm rounded-3xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#F3D9C6] pb-4">
+            <div>
+              <h3 class="font-display text-lg sm:text-xl font-bold text-[#2A120D]">Status Toko & Ketersediaan Varian</h3>
+              <p class="text-xs text-[#6B443B]">Perubahan langsung tersimpan ke Google Sheets dan disinkronkan ke pelanggan</p>
+            </div>
+            <label class="inline-flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-[#FFF8F1] border border-[#E8C3A9] cursor-pointer">
+              <input
+                id="storeOpenToggle"
+                type="checkbox"
+                onchange="handleStoreToggleChange(this.checked)"
+                class="w-4 h-4 accent-[#B91C1C]"
+              />
+              <span id="storeOpenLabel" class="text-sm font-bold text-[#2A120D]">Toko Buka PO</span>
+            </label>
+          </div>
+
+          <div id="bakulMenuToggles" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <!-- Diisi otomatis oleh renderBakulPortal() -->
+          </div>
+        </div>
+
+        <!-- Kelola Foto Varian Sambal -->
+        <div class="card-warm rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#F3D9C6] pb-3">
+            <div>
+              <h3 class="font-display text-lg sm:text-xl font-bold text-[#2A120D]">Kelola Foto Varian Sambal</h3>
+              <p class="text-xs text-[#6B443B]">Upload foto dari perangkat atau tempel URL gambar agar otomatis tampil di semua perangkat</p>
+            </div>
+            <button
+              type="button"
+              onclick="resetAllCustomImages()"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#FFF8F1] text-[#7F1D1D] border border-[#E8C3A9] hover:bg-[#FDECE0] cursor-pointer"
+            >
+              Reset Semua Foto Bawaan
+            </button>
+          </div>
+
+          <div id="bakulImageManager" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Diisi otomatis oleh renderBakulImageManager() -->
+          </div>
+        </div>
+
+        <!-- Daftar Pesanan Masuk -->
+        <div class="card-warm rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-display text-lg sm:text-xl font-bold text-[#2A120D]">Daftar Pesanan Masuk</h3>
+              <p class="text-xs text-[#6B443B]">Tandai status pembayaran lunas atau hapus pesanan bila diperlukan</p>
+            </div>
+            <span id="ordersCountBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-[#FEF3C7] text-[#92400E] tabular-nums">
+              0 Pesanan
+            </span>
+          </div>
+
+          <div id="bakulOrdersList" class="space-y-3">
+            <!-- Diisi otomatis oleh renderBakulOrders() -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Ganti URL di bawah ini dengan Web App URL hasil deploy Google Apps Script (Code.gs)
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxorj644pj6FKl_2ZjYKWB0iP4-HmgNRywIwh9xk1R3CE3x52lYsRB3aLR6PjvY4LFvzg/exec';
+    const BAKUL_PASSWORD = 'Wengga67';
+    const SHIPPING_RATE_PER_KM = 2000;
+
+    const MENU_ITEMS = [
+      {
+        id: 'cumi',
+        name: 'Sambal Bajak Baby Cumi',
+        shortName: 'Baby Cumi',
+        price: 43000,
+        desc: 'Baby cumi kenyal gurih berpadu cabai bajak pedas nikmat.',
+        accentBg: 'from-rose-100 to-amber-50',
+        jarColor: '#B91C1C',
+        lidColor: '#7F1D1D'
+      },
+      {
+        id: 'tongkol',
+        name: 'Sambal Bajak Tongkol',
+        shortName: 'Tongkol',
+        price: 35000,
+        desc: 'Suwiran ikan tongkol pilihan yang gurih dan meresap bumbu.',
+        accentBg: 'from-orange-100 to-yellow-50',
+        jarColor: '#C2410C',
+        lidColor: '#7C2D12'
+      },
+      {
+        id: 'daging',
+        name: 'Sambal Bajak Daging',
+        shortName: 'Daging',
+        price: 51000,
+        desc: 'Potongan daging sapi empuk bercita rasa gurih pedas nendang.',
+        accentBg: 'from-red-100 to-orange-50',
+        jarColor: '#991B1B',
+        lidColor: '#450A0A'
+      },
+      {
+        id: 'ayam',
+        name: 'Sambal Bajak Ayam',
+        shortName: 'Ayam',
+        price: 35000,
+        desc: 'Suwiran ayam kampung/negeri gurih cocok untuk lauk harian.',
+        accentBg: 'from-amber-100 to-orange-50',
+        jarColor: '#D97706',
+        lidColor: '#92400E'
+      }
+    ];
+
+    const DEFAULT_CUSTOM_IMAGES = {
+      cumi: '',
+      tongkol: '',
+      daging: '',
+      ayam: ''
+    };
+
+    const STORAGE_KEYS = {
+      config: 'uyik_po_config_v1',
+      images: 'uyik_custom_sambal_images',
+      orders: 'uyik_po_orders_cache_v1',
+      auth: 'uyik_bakul_auth_v1'
+    };
+
+    let storeConfig = loadInitialConfig();
+    let customImages = loadInitialImages();
+    let ordersList = loadInitialOrders();
+    let cartQty = { cumi: 0, tongkol: 0, daging: 0, ayam: 0 };
+    let gpsCoords = { lat: null, lng: null };
+    let activeTab = 'customer';
+    let isBakulAuthenticated = sessionStorage.getItem(STORAGE_KEYS.auth) === '1';
+    let bakulPassword = sessionStorage.getItem('uyik_bakul_pwd_v1') || '';
+    let pendingWrites = 0;
+    let pollTimer = null;
+
+    const uyikChannel = ('BroadcastChannel' in window)
+      ? new BroadcastChannel('uyik_sambal_po_sync_v1')
+      : null;
+
+    if (uyikChannel) {
+      uyikChannel.onmessage = (event) => {
+        const msg = event && event.data;
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.type === 'IMAGES_UPDATED' && msg.images && typeof msg.images === 'object') {
+          customImages = normalizeImagesObject(msg.images);
+          try {
+            localStorage.setItem(STORAGE_KEYS.images, JSON.stringify(customImages));
+          } catch (_) {}
+          renderAllViews();
+        } else if (msg.type === 'CONFIG_UPDATED' && msg.config && typeof msg.config === 'object') {
+          storeConfig = normalizeConfigObject(msg.config);
+          renderAllViews();
+        }
+      };
+    }
+
+    function hasConfiguredServer() {
+      return typeof APPS_SCRIPT_URL === 'string' &&
+        APPS_SCRIPT_URL.trim() !== '' &&
+        !APPS_SCRIPT_URL.includes('REPLACE_WITH_YOUR_DEPLOYMENT_ID');
+    }
+
+    function normalizeImagesObject(raw) {
+      const src = (raw && typeof raw === 'object') ? raw : {};
+      return {
+        cumi: typeof src.cumi === 'string' ? src.cumi.trim() : '',
+        tongkol: typeof src.tongkol === 'string' ? src.tongkol.trim() : '',
+        daging: typeof src.daging === 'string' ? src.daging.trim() : '',
+        ayam: typeof src.ayam === 'string' ? src.ayam.trim() : ''
+      };
+    }
+
+    function normalizeConfigObject(raw) {
+      const src = (raw && typeof raw === 'object') ? raw : {};
+      const ms = (src.menuStatus && typeof src.menuStatus === 'object') ? src.menuStatus : {};
+      return {
+        isStoreOpen: src.isStoreOpen !== false,
+        menuStatus: {
+          cumi: typeof ms.cumi === 'boolean' ? ms.cumi : true,
+          tongkol: typeof ms.tongkol === 'boolean' ? ms.tongkol : true,
+          daging: typeof ms.daging === 'boolean' ? ms.daging : true,
+          ayam: typeof ms.ayam === 'boolean' ? ms.ayam : true
+        },
+        updatedAt: Number(src.updatedAt) || 0
+      };
+    }
+
+    function loadInitialConfig() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.config);
+        if (saved) return normalizeConfigObject(JSON.parse(saved));
+      } catch (_) {}
+      return normalizeConfigObject({});
+    }
+
+    function loadInitialImages() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.images);
+        if (saved) return normalizeImagesObject(JSON.parse(saved));
+      } catch (_) {}
+      return { ...DEFAULT_CUSTOM_IMAGES };
+    }
+
+    function loadInitialOrders() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.orders);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (_) {}
+      return [];
+    }
+
+    function formatRupiah(num) {
+      const n = Number(num) || 0;
+      return 'Rp ' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/`/g, '&#96;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const styles = {
+        success: 'bg-emerald-900 text-white border-emerald-700',
+        error: 'bg-red-900 text-white border-red-700',
+        info: 'bg-[#2A120D] text-white border-[#7F1D1D]'
+      };
+      const el = document.createElement('div');
+      el.className = `toast-enter pointer-events-auto px-4 py-3 rounded-2xl border shadow-lg text-xs sm:text-sm font-medium ${styles[type] || styles.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 3200);
+    }
+
+    function getDefaultJarSvg(item) {
+      return `
+        <svg viewBox="0 0 120 120" class="w-full h-full p-2" aria-hidden="true">
+          <ellipse cx="60" cy="108" rx="34" ry="6" fill="rgba(127,29,29,0.12)" />
+          <rect x="28" y="34" width="64" height="68" rx="14" fill="${item.jarColor}" />
+          <rect x="34" y="42" width="12" height="52" rx="6" fill="rgba(255,255,255,0.22)" />
+          <rect x="34" y="54" width="52" height="32" rx="6" fill="#FFF8F1" />
+          <circle cx="60" cy="66" r="6" fill="#DC2626" />
+          <rect x="44" y="75" width="32" height="4" rx="2" fill="#7F1D1D" />
+          <rect x="24" y="18" width="72" height="18" rx="6" fill="${item.lidColor}" />
+          <line x1="36" y1="22" x2="36" y2="32" stroke="rgba(255,255,255,0.25)" stroke-width="2" />
+          <line x1="48" y1="22" x2="48" y2="32" stroke="rgba(255,255,255,0.25)" stroke-width="2" />
+          <line x1="60" y1="22" x2="60" y2="32" stroke="rgba(255,255,255,0.25)" stroke-width="2" />
+          <line x1="72" y1="22" x2="72" y2="32" stroke="rgba(255,255,255,0.25)" stroke-width="2" />
+          <line x1="84" y1="22" x2="84" y2="32" stroke="rgba(255,255,255,0.25)" stroke-width="2" />
+        </svg>
+      `;
+    }
+
+    function getVariantArtworkHtml(menuId, fallbackSvg) {
+      const imgSrc = (customImages[menuId] || '').trim();
+      if (imgSrc) {
+        const safeSrc = escapeAttr(imgSrc);
+        const safeAlt = escapeAttr('Foto ' + menuId);
+        return `<img src="${safeSrc}" alt="${safeAlt}" class="w-full h-full object-cover" onerror="this.onerror=null;this.replaceWith(document.createRange().createContextualFragment(${JSON.stringify(fallbackSvg)}));" />`;
+      }
+      return fallbackSvg;
+    }
+
+    async function gasGet(paramsObj) {
+      if (!hasConfiguredServer()) return null;
+      const url = new URL(APPS_SCRIPT_URL);
+      Object.entries(paramsObj || {}).forEach(([k, v]) => {
+        if (v !== undefined && v !== null) {
+          url.searchParams.set(k, String(v));
+        }
+      });
+      url.searchParams.set('_t', String(Date.now()));
+      const res = await fetch(url.toString(), { method: 'GET', cache: 'no-store' });
+      return await res.json();
+    }
+
+    async function gasPost(payloadObj) {
+      if (!hasConfiguredServer()) return null;
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payloadObj || {})
+      });
+      return await res.json();
+    }
+
+    function switchView(viewName) {
+      activeTab = viewName;
+      const customerView = document.getElementById('customerView');
+      const bakulView = document.getElementById('bakulView');
+      const tabCustomerBtn = document.getElementById('tabCustomerBtn');
+      const tabBakulBtn = document.getElementById('tabBakulBtn');
+
+      if (viewName === 'bakul') {
+        customerView.classList.add('hidden');
+        bakulView.classList.remove('hidden');
+        tabBakulBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-[#7F1D1D] text-white shadow-sm cursor-pointer';
+        tabCustomerBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-[#FFF8F1] text-[#7F1D1D] border border-[#E8C3A9] hover:bg-[#FDECE0] cursor-pointer';
+        renderBakulPortal();
+        if (isBakulAuthenticated) {
+          refreshOrders(false);
+        }
+      } else {
+        bakulView.classList.add('hidden');
+        customerView.classList.remove('hidden');
+        tabCustomerBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-[#7F1D1D] text-white shadow-sm cursor-pointer';
+        tabBakulBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-[#FFF8F1] text-[#7F1D1D] border border-[#E8C3A9] hover:bg-[#FDECE0] cursor-pointer';
+        renderCustomerView();
+      }
+    }
+
+    function renderBannerJars() {
+      const grid = document.getElementById('bannerJarsGrid');
+      if (!grid) return;
+      grid.innerHTML = MENU_ITEMS.map(item => {
+        const isOpen = storeConfig.isStoreOpen && Boolean(storeConfig.menuStatus[item.id]);
+        const artwork = getVariantArtworkHtml(item.id, getDefaultJarSvg(item));
+        return `
+          <div class="rounded-2xl bg-[#FFF8F1] border border-[#F3D9C6] p-2 flex flex-col items-center text-center">
+            <div class="w-full aspect-square rounded-xl overflow-hidden bg-gradient-to-br ${item.accentBg} flex items-center justify-center">
+              ${artwork}
+            </div>
+            <span class="mt-1.5 text-[11px] font-bold text-[#2A120D] truncate w-full">${escapeHtml(item.shortName)}</span>
+            <span class="text-[10px] font-semibold ${isOpen ? 'text-emerald-700' : 'text-red-600'}">
+              ${isOpen ? 'Tersedia' : 'Habis/Tutup'}
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderStoreStatusBadge() {
+      const badge = document.getElementById('storeStatusBadge');
+      const closedBanner = document.getElementById('storeClosedBanner');
+      if (!badge || !closedBanner) return;
+
+      if (storeConfig.isStoreOpen) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 shrink-0';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span>PO Dibuka';
+        closedBanner.classList.add('hidden');
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-800 shrink-0';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-red-500"></span>PO Ditutup';
+        closedBanner.classList.remove('hidden');
+      }
+    }
+
+    function changeQty(menuId, delta) {
+      const item = MENU_ITEMS.find(m => m.id === menuId);
+      if (!item) return;
+      const canOrder = storeConfig.isStoreOpen && Boolean(storeConfig.menuStatus[menuId]);
+      if (!canOrder && delta > 0) {
+        showToast('Varian ini sedang tutup atau PO sedang ditutup.', 'error');
+        return;
+      }
+      const next = Math.max(0, (Number(cartQty[menuId]) || 0) + delta);
+      cartQty[menuId] = canOrder ? next : 0;
+      renderCustomerView();
+    }
+
+    function clearCart() {
+      cartQty = { cumi: 0, tongkol: 0, daging: 0, ayam: 0 };
+      renderCustomerView();
+    }
+
+    function handleDeliveryMethodChange() {
+      const selected = document.querySelector('input[name="deliveryMethod"]:checked');
+      const method = selected ? selected.value : 'Diambil di Tempat';
+      const deliveryFields = document.getElementById('deliveryFields');
+      if (deliveryFields) {
+        if (method === 'Diantar') {
+          deliveryFields.classList.remove('hidden');
+        } else {
+          deliveryFields.classList.add('hidden');
+        }
+      }
+      updateOrderSummary();
+    }
+
+    function captureGpsLocation() {
+      const statusEl = document.getElementById('gpsStatusText');
+      if (!navigator.geolocation) {
+        showToast('Browser tidak mendukung geolokasi GPS.', 'error');
+        return;
+      }
+      if (statusEl) statusEl.textContent = 'Mengambil titik GPS Anda...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          gpsCoords.lat = Number(pos.coords.latitude.toFixed(6));
+          gpsCoords.lng = Number(pos.coords.longitude.toFixed(6));
+          if (statusEl) {
+            statusEl.textContent = `GPS tersimpan: ${gpsCoords.lat}, ${gpsCoords.lng}. Isi jarak km bila perlu.`;
+          }
+          showToast('Titik koordinat GPS berhasil diambil.', 'success');
+        },
+        () => {
+          if (statusEl) {
+            statusEl.textContent = 'Gagal mengambil GPS otomatis. Silakan isi jarak (km) dan alamat secara manual.';
+          }
+          showToast('Akses GPS ditolak atau tidak tersedia.', 'error');
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    function updateOrderSummary() {
+      const selected = document.querySelector('input[name="deliveryMethod"]:checked');
+      const method = selected ? selected.value : 'Diambil di Tempat';
+      const distInput = document.getElementById('distanceKm');
+      const rawKm = method === 'Diantar' ? Math.max(0, parseFloat(distInput ? distInput.value : '0') || 0) : 0;
+      const shippingCost = method === 'Diantar' ? Math.ceil(rawKm) * SHIPPING_RATE_PER_KM : 0;
+
+      let totalQty = 0;
+      let subtotalFood = 0;
+      const activeLines = [];
+
+      MENU_ITEMS.forEach(item => {
+        const canOrder = storeConfig.isStoreOpen && Boolean(storeConfig.menuStatus[item.id]);
+        const qty = canOrder ? (Number(cartQty[item.id]) || 0) : 0;
+        if (!canOrder && cartQty[item.id]) cartQty[item.id] = 0;
+        if (qty > 0) {
+          const lineSub = qty * item.price;
+          totalQty += qty;
+          subtotalFood += lineSub;
+          activeLines.push(`<div class="flex justify-between"><span>${escapeHtml(item.shortName)} × ${qty}</span><span class="tabular-nums font-semibold">${formatRupiah(lineSub)}</span></div>`);
+        }
+      });
+
+      const totalPrice = subtotalFood + shippingCost;
+      const previewEl = document.getElementById('cartItemsPreview');
+      const qtyEl = document.getElementById('summaryQty');
+      const subEl = document.getElementById('summarySubtotal');
+      const shipEl = document.getElementById('summaryShipping');
+      const totEl = document.getElementById('summaryTotal');
+      const submitBtn = document.getElementById('submitOrderBtn');
+
+      if (previewEl) {
+        previewEl.innerHTML = activeLines.length > 0 ? activeLines.join('') : 'Belum ada sambal dipilih.';
+      }
+      if (qtyEl) qtyEl.textContent = String(totalQty);
+      if (subEl) subEl.textContent = formatRupiah(subtotalFood);
+      if (shipEl) shipEl.textContent = formatRupiah(shippingCost);
+      if (totEl) totEl.textContent = formatRupiah(totalPrice);
+      if (submitBtn) {
+        submitBtn.disabled = !storeConfig.isStoreOpen || totalQty <= 0;
+      }
+    }
+
+    function renderCustomerView() {
+      renderStoreStatusBadge();
+      renderBannerJars();
+
+      const grid = document.getElementById('menuCardsGrid');
+      if (grid) {
+        grid.innerHTML = MENU_ITEMS.map(item => {
+          const isOpen = storeConfig.isStoreOpen && Boolean(storeConfig.menuStatus[item.id]);
+          const qty = isOpen ? (Number(cartQty[item.id]) || 0) : 0;
+          const artwork = getVariantArtworkHtml(item.id, getDefaultJarSvg(item));
+
+          return `
+            <article class="card-warm rounded-3xl p-4 flex flex-col justify-between gap-4 ${isOpen ? '' : 'opacity-75'}">
+              <div class="space-y-3">
+                <div class="relative aspect-[4/3] rounded-2xl overflow-hidden bg-gradient-to-br ${item.accentBg} flex items-center justify-center">
+                  ${artwork}
+                  <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[11px] font-bold ${isOpen ? 'bg-emerald-600 text-white' : 'bg-stone-700 text-white'}">
+                    ${isOpen ? 'Buka PO' : 'Tutup PO'}
+                  </span>
+                </div>
+                <div>
+                  <h3 class="font-display text-lg font-bold text-[#2A120D] leading-snug">${escapeHtml(item.name)}</h3>
+                  <p class="text-xs text-[#6B443B] mt-1 leading-relaxed">${escapeHtml(item.desc)}</p>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-[#F3D9C6] flex items-center justify-between gap-2">
+                <div>
+                  <span class="block text-[10px] uppercase tracking-wider text-[#6B443B]">Harga / Botol</span>
+                  <span class="text-base font-extrabold text-[#7F1D1D] tabular-nums">${formatRupiah(item.price)}</span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onclick="changeQty('${item.id}', -1)"
+                    ${!isOpen || qty <= 0 ? 'disabled' : ''}
+                    class="w-8 h-8 rounded-xl border border-[#E8C3A9] bg-[#FFF8F1] font-bold text-[#7F1D1D] disabled:opacity-40 cursor-pointer"
+                  >
+                    −
+                  </button>
+                  <span class="w-6 text-center text-sm font-bold tabular-nums">${qty}</span>
+                  <button
+                    type="button"
+                    onclick="changeQty('${item.id}', 1)"
+                    ${!isOpen ? 'disabled' : ''}
+                    class="w-8 h-8 rounded-xl btn-chili font-bold disabled:opacity-40 cursor-pointer"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      updateOrderSummary();
+    }
+
+    async function submitOrder(event) {
+      event.preventDefault();
+      if (!storeConfig.isStoreOpen) {
+        showToast('Maaf, sesi Pre-Order sedang ditutup.', 'error');
+        return;
+      }
+
+      const customerName = document.getElementById('customerName').value.trim();
+      const customerPhone = document.getElementById('customerPhone').value.trim();
+      const deliveryRadio = document.querySelector('input[name="deliveryMethod"]:checked');
+      const deliveryMethod = deliveryRadio ? deliveryRadio.value : 'Diambil di Tempat';
+      const distanceKm = deliveryMethod === 'Diantar'
+        ? Math.max(0, parseFloat(document.getElementById('distanceKm').value) || 0)
+        : 0;
+      const shippingCost = deliveryMethod === 'Diantar' ? Math.ceil(distanceKm) * SHIPPING_RATE_PER_KM : 0;
+      const deliveryAddress = deliveryMethod === 'Diantar'
+        ? document.getElementById('deliveryAddress').value.trim()
+        : '';
+      const paymentMethod = document.getElementById('paymentMethod').value;
+
+      const items = [];
+      let totalQty = 0;
+      let subtotalFood = 0;
+
+      MENU_ITEMS.forEach(item => {
+        const canOrder = storeConfig.isStoreOpen && Boolean(storeConfig.menuStatus[item.id]);
+        const qty = canOrder ? (Number(cartQty[item.id]) || 0) : 0;
+        if (qty > 0) {
+          const subtotal = qty * item.price;
+          items.push({
+            id: item.id,
+            name: item.name,
+            price: item.price,
+            qty,
+            subtotal
+          });
+          totalQty += qty;
+          subtotalFood += subtotal;
+        }
+      });
+
+      if (!customerName || !customerPhone) {
+        showToast('Nama dan nomor telepon wajib diisi.', 'error');
+        return;
+      }
+      if (totalQty <= 0) {
+        showToast('Pilih minimal 1 botol sambal terlebih dahulu.', 'error');
+        return;
+      }
+      if (deliveryMethod === 'Diantar' && !deliveryAddress && gpsCoords.lat === null) {
+        showToast('Isi alamat lengkap atau ambil lokasi GPS untuk pengantaran.', 'error');
+        return;
+      }
+
+      const orderPayload = {
+        customerName,
+        customerPhone,
+        deliveryMethod,
+        distanceKm,
+        shippingCost,
+        subtotalFood,
+        gpsLat: deliveryMethod === 'Diantar' ? gpsCoords.lat : null,
+        gpsLng: deliveryMethod === 'Diantar' ? gpsCoords.lng : null,
+        deliveryAddress,
+        paymentMethod,
+        items,
+        totalQty,
+        totalPrice: subtotalFood + shippingCost
+      };
+
+      const submitBtn = document.getElementById('submitOrderBtn');
+      if (submitBtn) submitBtn.disabled = true;
+
+      let savedOrder = {
+        ...orderPayload,
+        id: 'PO-' + String(Date.now()).slice(-5),
+        timestamp: new Date().toLocaleString('id-ID'),
+        isPaid: false
+      };
+
+      if (hasConfiguredServer()) {
+        pendingWrites++;
+        try {
+          const resp = await gasPost({ action: 'order', order: orderPayload });
+          if (!resp || !resp.ok) {
+            showToast((resp && resp.message) || 'Gagal mengirim pesanan ke server.', 'error');
+            if (submitBtn) submitBtn.disabled = false;
+            return;
+          }
+          if (resp.order) {
+            savedOrder = resp.order;
+          }
+        } catch (err) {
+          console.error('Error submit order:', err);
+          showToast('Gangguan koneksi saat mengirim pesanan.', 'error');
+          if (submitBtn) submitBtn.disabled = false;
+          return;
+        } finally {
+          pendingWrites--;
+        }
+      }
+
+      ordersList = [savedOrder, ...ordersList.filter(o => o.id !== savedOrder.id)];
+      try {
+        localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(ordersList));
+      } catch (_) {}
+
+      const receiptEl = document.getElementById('lastOrderReceipt');
+      if (receiptEl) {
+        receiptEl.classList.remove('hidden');
+        receiptEl.innerHTML = `
+          <div class="font-bold text-emerald-900">✅ Pesanan Diterima (${escapeHtml(savedOrder.id)})</div>
+          <div>Nama: <strong>${escapeHtml(savedOrder.customerName)}</strong> (${escapeHtml(savedOrder.customerPhone)})</div>
+          <div>Pengambilan: ${escapeHtml(savedOrder.deliveryMethod)}${savedOrder.deliveryMethod === 'Diantar' ? ` • ${Number(savedOrder.distanceKm).toFixed(1)} km (Ongkir ${formatRupiah(savedOrder.shippingCost)})` : ''}</div>
+          <div>Pembayaran: <strong>${escapeHtml(savedOrder.paymentMethod)}</strong> • Total: <strong>${formatRupiah(savedOrder.totalPrice)}</strong></div>
+        `;
+      }
+
+      document.getElementById('orderForm').reset();
+      gpsCoords = { lat: null, lng: null };
+      const gpsText = document.getElementById('gpsStatusText');
+      if (gpsText) gpsText.textContent = 'Tarif ongkir Rp 2.000 / km (dibulatkan ke atas per km).';
+      clearCart();
+      handleDeliveryMethodChange();
+      showToast('Pesanan Pre-Order berhasil dikirim!', 'success');
+    }
+
+    function loginBakul(event) {
+      event.preventDefault();
+      const input = document.getElementById('bakulPasswordInput');
+      const pwd = input ? input.value.trim() : '';
+      if (pwd !== BAKUL_PASSWORD) {
+        showToast('Password Portal Bakul salah.', 'error');
+        return;
+      }
+      isBakulAuthenticated = true;
+      bakulPassword = pwd;
+      sessionStorage.setItem(STORAGE_KEYS.auth, '1');
+      sessionStorage.setItem('uyik_bakul_pwd_v1', pwd);
+      if (input) input.value = '';
+      renderBakulPortal();
+      refreshOrders(true);
+      showToast('Berhasil masuk ke Portal Bakul.', 'success');
+    }
+
+    function logoutBakul() {
+      isBakulAuthenticated = false;
+      bakulPassword = '';
+      sessionStorage.removeItem(STORAGE_KEYS.auth);
+      sessionStorage.removeItem('uyik_bakul_pwd_v1');
+      renderBakulPortal();
+      showToast('Anda keluar dari Portal Bakul.', 'info');
+    }
+
+    function renderBakulStats() {
+      const grid = document.getElementById('bakulStatsGrid');
+      if (!grid) return;
+
+      const totalOrders = ordersList.length;
+      const totalBottles = ordersList.reduce((acc, o) => acc + (Number(o.totalQty) || 0), 0);
+      const totalRevenue = ordersList.reduce((acc, o) => acc + (Number(o.totalPrice) || 0), 0);
+      const paidCount = ordersList.filter(o => Boolean(o.isPaid)).length;
+
+      const cards = [
+        { label: 'Total Pesanan', value: `${totalOrders} PO`, sub: `${paidCount} lunas` },
+        { label: 'Total Botol', value: `${totalBottles} botol`, sub: 'Akumulasi semua varian' },
+        { label: 'Total Omzet', value: formatRupiah(totalRevenue), sub: 'Termasuk ongkir' },
+        { label: 'Status Toko', value: storeConfig.isStoreOpen ? 'BUKA' : 'TUTUP', sub: hasConfiguredServer() ? 'Terhubung Sheets' : 'Mode Lokal' }
+      ];
+
+      grid.innerHTML = cards.map(c => `
+        <div class="card-warm rounded-2xl p-4">
+          <div class="text-xs font-semibold text-[#6B443B]">${escapeHtml(c.label)}</div>
+          <div class="text-lg sm:text-xl font-extrabold text-[#2A120D] mt-1 tabular-nums">${escapeHtml(c.value)}</div>
+          <div class="text-[11px] text-[#6B443B] mt-0.5">${escapeHtml(c.sub)}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderBakulMenuToggles() {
+      const container = document.getElementById('bakulMenuToggles');
+      const storeToggle = document.getElementById('storeOpenToggle');
+      const storeLabel = document.getElementById('storeOpenLabel');
+
+      if (storeToggle) storeToggle.checked = Boolean(storeConfig.isStoreOpen);
+      if (storeLabel) storeLabel.textContent = storeConfig.isStoreOpen ? 'Toko Buka PO' : 'Toko Tutup PO';
+
+      if (!container) return;
+      container.innerHTML = MENU_ITEMS.map(item => {
+        const checked = Boolean(storeConfig.menuStatus[item.id]);
+        return `
+          <label class="flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-[#F3D9C6] bg-[#FFF8F1] cursor-pointer">
+            <div>
+              <div class="text-sm font-bold text-[#2A120D]">${escapeHtml(item.shortName)}</div>
+              <div class="text-xs text-[#6B443B] tabular-nums">${formatRupiah(item.price)}</div>
+            </div>
+            <input
+              type="checkbox"
+              ${checked ? 'checked' : ''}
+              onchange="handleMenuToggleChange('${item.id}', this.checked)"
+              class="w-4 h-4 accent-[#B91C1C]"
+            />
+          </label>
+        `;
+      }).join('');
+    }
+
+    async function persistConfigToServer(nextConfig) {
+      storeConfig = normalizeConfigObject(nextConfig);
+      try {
+        localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(storeConfig));
+      } catch (_) {}
+      if (uyikChannel) {
+        uyikChannel.postMessage({ type: 'CONFIG_UPDATED', config: storeConfig });
+      }
+      renderAllViews();
+
+      if (hasConfiguredServer() && isBakulAuthenticated && bakulPassword) {
+        pendingWrites++;
+        try {
+          const resp = await gasPost({
+            action: 'setConfig',
+            password: bakulPassword,
+            isStoreOpen: storeConfig.isStoreOpen,
+            menuStatus: storeConfig.menuStatus
+          });
+          if (resp && resp.ok && resp.config) {
+            storeConfig = normalizeConfigObject(resp.config);
+            localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(storeConfig));
+            renderAllViews();
+          }
+        } catch (err) {
+          console.error('Gagal menyimpan konfigurasi:', err);
+          showToast('Gagal menyimpan status ke server.', 'error');
+        } finally {
+          pendingWrites--;
+        }
+      }
+    }
+
+    function handleStoreToggleChange(isOpen) {
+      persistConfigToServer({
+        ...storeConfig,
+        isStoreOpen: Boolean(isOpen)
+      });
+      showToast(isOpen ? 'Toko dibuka untuk Pre-Order.' : 'Toko ditutup untuk Pre-Order.', 'info');
+    }
+
+    function handleMenuToggleChange(menuId, isAvailable) {
+      persistConfigToServer({
+        ...storeConfig,
+        menuStatus: {
+          ...storeConfig.menuStatus,
+          [menuId]: Boolean(isAvailable)
+        }
+      });
+    }
+
+    async function saveCustomImages() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.images, JSON.stringify(customImages));
+        if (uyikChannel) {
+          uyikChannel.postMessage({ type: 'IMAGES_UPDATED', images: customImages });
+        }
+      } catch (_) {
+        showToast('Ukuran gambar terlalu besar untuk penyimpanan lokal. Gunakan URL atau foto lebih kecil.', 'error');
+      }
+
+      renderAllViews();
+
+      if (hasConfiguredServer() && isBakulAuthenticated && bakulPassword) {
+        pendingWrites++;
+        try {
+          const resp = await gasPost({
+            action: 'setImages',
+            password: bakulPassword,
+            customImages
+          });
+          if (resp && resp.ok && resp.config && resp.config.customImages) {
+            customImages = normalizeImagesObject(resp.config.customImages);
+            localStorage.setItem(STORAGE_KEYS.images, JSON.stringify(customImages));
+            renderAllViews();
+          }
+        } catch (err) {
+          console.error('Gagal sinkronisasi gambar ke server:', err);
+          showToast('Foto tersimpan lokal, namun gagal sinkron ke server.', 'error');
+        } finally {
+          pendingWrites--;
+        }
+      }
+    }
+
+    function compressImageFileToDataUrl(file, maxWidth = 720, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / (img.width || maxWidth));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round((img.width || maxWidth) * scale));
+            canvas.height = Math.max(1, Math.round((img.height || maxWidth) * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleManualImageUpload(menuId, inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImageFileToDataUrl(file);
+        customImages[menuId] = compressed;
+        await saveCustomImages();
+        showToast('Foto varian berhasil diperbarui.', 'success');
+      } catch (_) {
+        showToast('Gagal memproses file gambar.', 'error');
+      } finally {
+        inputEl.value = '';
+      }
+    }
+
+    async function applyManualImageUrl(menuId) {
+      const input = document.getElementById(`imgUrlInput_${menuId}`);
+      const url = input ? input.value.trim() : '';
+      if (!url) {
+        showToast('Masukkan tautan URL gambar terlebih dahulu.', 'error');
+        return;
+      }
+      customImages[menuId] = url;
+      await saveCustomImages();
+      showToast('URL foto varian berhasil diterapkan.', 'success');
+    }
+
+    async function resetSingleCustomImage(menuId) {
+      customImages[menuId] = '';
+      await saveCustomImages();
+      showToast('Foto varian dikembalikan ke ilustrasi bawaan.', 'info');
+    }
+
+    async function resetAllCustomImages() {
+      customImages = { ...DEFAULT_CUSTOM_IMAGES };
+      await saveCustomImages();
+      showToast('Semua foto varian dikembalikan ke bawaan.', 'info');
+    }
+
+    function renderBakulImageManager() {
+      const container = document.getElementById('bakulImageManager');
+      if (!container) return;
+
+      container.innerHTML = MENU_ITEMS.map(item => {
+        const currentSrc = customImages[item.id] || '';
+        const isUrl = /^https?:\/\//i.test(currentSrc);
+        const artwork = getVariantArtworkHtml(item.id, getDefaultJarSvg(item));
+
+        return `
+          <div class="rounded-2xl border border-[#F3D9C6] bg-[#FFF8F1] p-4 space-y-3">
+            <div class="flex items-center gap-3">
+              <div class="w-16 h-16 rounded-xl overflow-hidden bg-gradient-to-br ${item.accentBg} flex items-center justify-center shrink-0 border border-[#E8C3A9]">
+                ${artwork}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold text-[#2A120D] truncate">${escapeHtml(item.name)}</div>
+                <div class="text-xs text-[#6B443B]">${currentSrc ? (isUrl ? 'Menggunakan URL eksternal' : 'Menggunakan foto terunggah') : 'Ilustrasi toples bawaan'}</div>
+              </div>
+              <button
+                type="button"
+                onclick="resetSingleCustomImage('${item.id}')"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-[#7F1D1D] border border-[#E8C3A9] hover:bg-red-50 cursor-pointer"
+              >
+                Reset
+              </button>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input
+                id="imgUrlInput_${item.id}"
+                type="url"
+                value="${escapeAttr(isUrl ? currentSrc : '')}"
+                placeholder="https://contoh.com/foto-sambal.jpg"
+                class="flex-1 px-3 py-2 rounded-xl border border-[#E8C3A9] bg-white text-xs focus:outline-none focus:ring-2 focus:ring-[#B91C1C]/30"
+              />
+              <button
+                type="button"
+                onclick="applyManualImageUrl('${item.id}')"
+                class="px-3 py-2 rounded-xl btn-chili text-xs font-semibold cursor-pointer shrink-0"
+              >
+                Simpan URL
+              </button>
+            </div>
+
+            <div>
+              <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-[#E8C3A9] text-xs font-semibold text-[#2A120D] hover:bg-[#FDECE0] cursor-pointer">
+                <span>📁 Pilih Foto dari Perangkat</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onchange="handleManualImageUpload('${item.id}', this)"
+                  class="hidden"
+                />
+              </label>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderBakulOrders() {
+      const listEl = document.getElementById('bakulOrdersList');
+      const countBadge = document.getElementById('ordersCountBadge');
+      if (!listEl) return;
+
+      if (countBadge) {
+        countBadge.textContent = `${ordersList.length} Pesanan`;
+      }
+
+      if (!ordersList.length) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-[#E8C3A9] bg-[#FFF8F1] p-6 text-center text-sm text-[#6B443B]">
+            Belum ada pesanan masuk pada sesi Pre-Order ini.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = ordersList.map(order => {
+        const itemsText = Array.isArray(order.items) && order.items.length
+          ? order.items.map(it => `${escapeHtml(it.name)} × ${Number(it.qty) || 0}`).join(', ')
+          : `${Number(order.totalQty) || 0} botol`;
+
+        const hasGps = order.gpsLat !== null && order.gpsLat !== undefined && order.gpsLng !== null && order.gpsLng !== undefined;
+        const mapsLink = hasGps
+          ? `<a href="https://www.google.com/maps?q=${encodeURIComponent(order.gpsLat)},${encodeURIComponent(order.gpsLng)}" target="_blank" rel="noopener" class="text-xs font-semibold text-[#B91C1C] underline">Lihat Peta GPS</a>`
+          : '';
+
+        return `
+          <div class="rounded-2xl border border-[#F3D9C6] bg-[#FFFDFB] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E]">${escapeHtml(order.id)}</span>
+                <span class="font-bold text-sm text-[#2A120D]">${escapeHtml(order.customerName)}</span>
+                <span class="text-xs text-[#6B443B]">• ${escapeHtml(order.customerPhone)}</span>
+                <span class="text-xs text-[#6B443B]">• ${escapeHtml(order.timestamp || '')}</span>
+              </div>
+              <div class="text-xs sm:text-sm text-[#2A120D] font-medium">${itemsText}</div>
+              <div class="text-xs text-[#6B443B]">
+                ${escapeHtml(order.deliveryMethod || 'Diambil di Tempat')}
+                ${order.deliveryMethod === 'Diantar' ? ` (${Number(order.distanceKm || 0).toFixed(1)} km • Ongkir ${formatRupiah(order.shippingCost || 0)})` : ''}
+                • Bayar: <strong>${escapeHtml(order.paymentMethod || 'Transfer BRI')}</strong>
+              </div>
+              ${order.deliveryAddress ? `<div class="text-xs text-[#6B443B]">Alamat: ${escapeHtml(order.deliveryAddress)} ${mapsLink}</div>` : (mapsLink ? `<div>${mapsLink}</div>` : '')}
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 lg:justify-end shrink-0">
+              <div class="text-right mr-2">
+                <div class="text-sm font-extrabold text-[#7F1D1D] tabular-nums">${formatRupiah(order.totalPrice)}</div>
+                <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-full ${order.isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                  ${order.isPaid ? 'LUNAS' : 'BELUM LUNAS'}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onclick="toggleOrderPaid('${escapeAttr(order.id)}')"
+                class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 cursor-pointer"
+              >
+                ${order.isPaid ? 'Tandai Belum Lunas' : 'Tandai Lunas'}
+              </button>
+
+              <button
+                type="button"
+                onclick="deleteOrder('${escapeAttr(order.id)}')"
+                class="px-3 py-2 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 cursor-pointer"
+              >
+                Hapus
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function toggleOrderPaid(orderId) {
+      ordersList = ordersList.map(o => o.id === orderId ? { ...o, isPaid: !o.isPaid } : o);
+      localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(ordersList));
+      renderBakulStats();
+      renderBakulOrders();
+
+      if (hasConfiguredServer() && isBakulAuthenticated && bakulPassword) {
+        pendingWrites++;
+        try {
+          await gasPost({ action: 'togglePaid', password: bakulPassword, id: orderId });
+          await refreshOrders(false);
+        } catch (err) {
+          console.error('Gagal ubah status bayar:', err);
+        } finally {
+          pendingWrites--;
+        }
+      }
+    }
+
+    async function deleteOrder(orderId) {
+      ordersList = ordersList.filter(o => o.id !== orderId);
+      localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(ordersList));
+      renderBakulStats();
+      renderBakulOrders();
+
+      if (hasConfiguredServer() && isBakulAuthenticated && bakulPassword) {
+        pendingWrites++;
+        try {
+          await gasPost({ action: 'delete', password: bakulPassword, id: orderId });
+          await refreshOrders(false);
+        } catch (err) {
+          console.error('Gagal hapus pesanan:', err);
+        } finally {
+          pendingWrites--;
+        }
+      }
+      showToast('Pesanan dihapus.', 'info');
+    }
+
+    async function confirmResetOrders() {
+      const ok = window.confirm('Hapus seluruh data pesanan masuk? Tindakan ini tidak dapat dibatalkan.');
+      if (!ok) return;
+
+      ordersList = [];
+      localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(ordersList));
+      renderBakulStats();
+      renderBakulOrders();
+
+      if (hasConfiguredServer() && isBakulAuthenticated && bakulPassword) {
+        pendingWrites++;
+        try {
+          await gasPost({ action: 'reset', password: bakulPassword });
+        } catch (err) {
+          console.error('Gagal reset pesanan:', err);
+        } finally {
+          pendingWrites--;
+        }
+      }
+      showToast('Semua pesanan berhasil direset.', 'info');
+    }
+
+    async function sendRekapEmail() {
+      if (!hasConfiguredServer() || !isBakulAuthenticated || !bakulPassword) {
+        showToast('Hubungkan Web App Google Apps Script terlebih dahulu untuk mengirim email rekap.', 'error');
+        return;
+      }
+      pendingWrites++;
+      try {
+        const resp = await gasPost({ action: 'rekap', password: bakulPassword });
+        if (resp && resp.ok) {
+          showToast(resp.message || 'Rekap email berhasil dikirim.', 'success');
+        } else {
+          showToast((resp && resp.message) || 'Gagal mengirim rekap email.', 'error');
+        }
+      } catch (_) {
+        showToast('Gagal menghubungi server untuk mengirim rekap.', 'error');
+      } finally {
+        pendingWrites--;
+      }
+    }
+
+    function renderBakulPortal() {
+      const loginCard = document.getElementById('bakulLoginCard');
+      const dashboard = document.getElementById('bakulDashboard');
+      if (!loginCard || !dashboard) return;
+
+      if (!isBakulAuthenticated) {
+        loginCard.classList.remove('hidden');
+        dashboard.classList.add('hidden');
+        return;
+      }
+
+      loginCard.classList.add('hidden');
+      dashboard.classList.remove('hidden');
+      renderBakulStats();
+      renderBakulMenuToggles();
+      renderBakulImageManager();
+      renderBakulOrders();
+    }
+
+    function renderAllViews() {
+      renderCustomerView();
+      if (activeTab === 'bakul') {
+        renderBakulPortal();
+      }
+    }
+
+    async function refreshConfig() {
+      if (!hasConfiguredServer() || pendingWrites > 0) return;
+      try {
+        const resp = await gasGet({ action: 'config' });
+        if (resp && resp.ok && resp.config) {
+          storeConfig = normalizeConfigObject(resp.config);
+          localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(storeConfig));
+
+          if (resp.config.customImages && typeof resp.config.customImages === 'object') {
+            const nextImgs = normalizeImagesObject(resp.config.customImages);
+            if (JSON.stringify(nextImgs) !== JSON.stringify(customImages)) {
+              customImages = nextImgs;
+              localStorage.setItem(STORAGE_KEYS.images, JSON.stringify(customImages));
+            }
+          }
+          renderAllViews();
+        }
+      } catch (_) {}
+    }
+
+    async function refreshOrders(showFeedback = false) {
+      if (!hasConfiguredServer() || !isBakulAuthenticated || !bakulPassword || pendingWrites > 0) return;
+      try {
+        const resp = await gasGet({ action: 'orders', password: bakulPassword });
+        if (resp && resp.ok && Array.isArray(resp.orders)) {
+          ordersList = resp.orders;
+          localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(ordersList));
+          if (activeTab === 'bakul' && isBakulAuthenticated) {
+            renderBakulStats();
+            renderBakulOrders();
+          }
+          if (showFeedback) {
+            showToast('Data pesanan diperbarui.', 'info');
+          }
+        }
+      } catch (_) {}
+    }
+
+    function startPolling() {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(async () => {
+        if (pendingWrites > 0 || !hasConfiguredServer()) return;
+        await refreshConfig();
+        if (activeTab === 'bakul' && isBakulAuthenticated) {
+          await refreshOrders(false);
+        }
+      }, 3000);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderAllViews();
+      refreshConfig();
+      if (isBakulAuthenticated) {
+        refreshOrders(false);
+      }
+      startPolling();
+    });
+  </script>
+</body>
+</html>
