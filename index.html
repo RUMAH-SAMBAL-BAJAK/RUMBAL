@@ -767,7 +767,7 @@
         // =========================================================================
         // 1. KONFIGURASI ONGKIR GPS & DATA STATE
         // =========================================================================
-        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyzwby808nE1xJrOv9F68Z_u84cBQfeW1FKpjk5ZvxdF8pFK1pVRf1YWO49gRnO8slHGw/exec'; // contoh: https://script.google.com/macros/s/AKfycb.../exec
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbya02Lz4TvkyTelYoLHKHDiCppAqaxIn0VCcQIKYvziBRxNJesqxP_5EGuTf58ioDzB/exec'; // contoh: https://script.google.com/macros/s/AKfycb.../exec
 
         // Tarif ongkos kirim: Rp 2.000 per kilometer (dibulatkan ke atas per km)
         const SHIPPING_RATE_PER_KM = 2000;
@@ -1057,7 +1057,7 @@
             },
             {
                 id: 'tongkol',
-                name: 'Sambal Bajak Tongkol',
+                name: 'Sambal Bajak Ikan Tongkol',
                 price: 35000,
                 desc: 'Suwiran ikan tongkol pilihan dengan cabe segar & rempah meresap.',
                 isOpenPO: true,
@@ -1067,7 +1067,7 @@
             },
             {
                 id: 'daging',
-                name: 'Sambal Bajak Daging',
+                name: 'Sambal Bajak Daging Sapi',
                 price: 51000,
                 desc: 'Daging sapi empuk pilihan dimasak tanak dengan sambal bajak pedas.',
                 isOpenPO: true,
@@ -1077,7 +1077,7 @@
             },
             {
                 id: 'ayam',
-                name: 'Sambal Bajak Ayam',
+                name: 'Sambal Bajak Daging Ayam',
                 price: 35000,
                 desc: 'Suwiran daging ayam gurih pedas nikmat, praktis siap santap.',
                 isOpenPO: true,
@@ -1221,8 +1221,14 @@
         }
 
         function setCustomerGpsPoint(lat, lng, statusMessage) {
-            gpsState.lat = Number(lat);
-            gpsState.lng = Number(lng);
+            const numLat = Number(lat);
+            const numLng = Number(lng);
+            if (isNaN(numLat) || isNaN(numLng) || numLat < -90 || numLat > 90 || numLng < -180 || numLng > 180) {
+                showToast('Koordinat GPS tidak valid.', 'error');
+                return;
+            }
+            gpsState.lat = numLat;
+            gpsState.lng = numLng;
             const straightKm = calculateHaversineKm(STORE_ORIGIN.lat, STORE_ORIGIN.lng, gpsState.lat, gpsState.lng);
             const roadEstimateKm = Math.max(0.1, Number((straightKm * 1.25).toFixed(1)));
             gpsState.distanceKm = roadEstimateKm;
@@ -1230,7 +1236,7 @@
 
             const statusEl = document.getElementById('gps-status-text');
             if (statusEl) {
-                statusEl.innerHTML = `<span class="text-emerald-400 font-bold">✓ ${statusMessage}</span>`;
+                statusEl.innerHTML = `<span class="text-emerald-400 font-bold">✓ ${escapeAttr(statusMessage)}</span>`;
             }
 
             initOrUpdateMap(gpsState.lat, gpsState.lng);
@@ -1292,7 +1298,8 @@
         }
 
         function handleManualDistanceInput(val) {
-            const km = Math.max(0, parseFloat(val) || 0);
+            const parsed = parseFloat(val);
+            const km = isNaN(parsed) || parsed < 0 ? 0 : Math.min(200, parsed);
             gpsState.distanceKm = km;
             gpsState.shippingCost = computeShippingFromKm(km);
             updateGpsDisplays();
@@ -2019,8 +2026,10 @@
         }
 
         function toggleTransferPreview() {
-            const selectedPayment = document.querySelector('input[name="payment_method"]:checked').value;
+            const selectedPaymentEl = document.querySelector('input[name="payment_method"]:checked');
+            const selectedPayment = selectedPaymentEl ? selectedPaymentEl.value : 'Transfer BRI';
             const transferBox = document.getElementById('transfer-info-box');
+            if (!transferBox) return;
             if (selectedPayment === 'Transfer BRI') {
                 transferBox.classList.remove('hidden');
             } else {
@@ -2250,31 +2259,32 @@
 
         function showSuccessReceipt(order) {
             const detailsEl = document.getElementById('receipt-details');
-            const itemsList = order.items.map(i => `<div class="flex justify-between"><span>• ${i.name} (x${i.qty})</span><span class="font-bold">${formatRupiah(i.subtotal)}</span></div>`).join('');
+            const itemsList = order.items.map(i => `<div class="flex justify-between"><span>• ${escapeAttr(i.name)} (x${Number(i.qty) || 0})</span><span class="font-bold">${formatRupiah(i.subtotal)}</span></div>`).join('');
             const isDelivery = order.deliveryMethod === 'Diantar';
-            const gpsCoordText = (order.gpsLat !== null && order.gpsLng !== null)
+            const hasCoords = order.gpsLat !== null && order.gpsLng !== null && !isNaN(Number(order.gpsLat)) && !isNaN(Number(order.gpsLng));
+            const gpsCoordText = hasCoords
                 ? `${Number(order.gpsLat).toFixed(5)}, ${Number(order.gpsLng).toFixed(5)}`
                 : '-';
-            const mapsUrl = (order.gpsLat !== null && order.gpsLng !== null)
-                ? `https://www.google.com/maps?q=${order.gpsLat},${order.gpsLng}`
+            const mapsUrl = hasCoords
+                ? `https://www.google.com/maps?q=${encodeURIComponent(Number(order.gpsLat))},${encodeURIComponent(Number(order.gpsLng))}`
                 : '';
 
             detailsEl.innerHTML = `
                 <div class="flex justify-between border-b border-zinc-800 pb-1.5">
                     <span class="text-zinc-400">ID Pesanan:</span>
-                    <span class="font-extrabold text-amber-400">${order.id}</span>
+                    <span class="font-extrabold text-amber-400">${escapeAttr(order.id)}</span>
                 </div>
                 <div class="flex justify-between">
                     <span class="text-zinc-400">Nama Pemesan:</span>
-                    <span class="font-bold text-zinc-100">${order.customerName}</span>
+                    <span class="font-bold text-zinc-100">${escapeAttr(order.customerName)}</span>
                 </div>
                 <div class="flex justify-between">
                     <span class="text-zinc-400">No. WhatsApp:</span>
-                    <span class="font-bold text-zinc-100">${order.customerPhone}</span>
+                    <span class="font-bold text-zinc-100">${escapeAttr(order.customerPhone)}</span>
                 </div>
                 <div class="flex justify-between">
                     <span class="text-zinc-400">Pengambilan:</span>
-                    <span class="font-extrabold ${isDelivery ? 'text-amber-300' : 'text-emerald-400'}">${order.deliveryMethod}</span>
+                    <span class="font-extrabold ${isDelivery ? 'text-amber-300' : 'text-emerald-400'}">${escapeAttr(order.deliveryMethod)}</span>
                 </div>
                 ${isDelivery ? `
                 <div class="bg-zinc-900/90 border border-zinc-800 rounded-lg p-2 space-y-1 text-[11px]">
@@ -2285,20 +2295,20 @@
                     <div class="flex justify-between items-center">
                         <span class="text-zinc-400">GPS:</span>
                         ${mapsUrl
-                            ? `<a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="font-mono text-emerald-400 underline">${gpsCoordText}</a>`
-                            : `<span class="font-mono text-zinc-300">${gpsCoordText}</span>`}
+                            ? `<a href="${escapeAttr(mapsUrl)}" target="_blank" rel="noopener noreferrer" class="font-mono text-emerald-400 underline">${escapeAttr(gpsCoordText)}</a>`
+                            : `<span class="font-mono text-zinc-300">${escapeAttr(gpsCoordText)}</span>`}
                     </div>
-                    ${order.deliveryAddress ? `<div class="text-zinc-300 pt-0.5 border-t border-zinc-800/80">📍 ${order.deliveryAddress}</div>` : ''}
+                    ${order.deliveryAddress ? `<div class="text-zinc-300 pt-0.5 border-t border-zinc-800/80">📍 ${escapeAttr(order.deliveryAddress)}</div>` : ''}
                 </div>` : ''}
                 <div class="flex justify-between border-b border-zinc-800 pb-1.5">
                     <span class="text-zinc-400">Metode Bayar:</span>
-                    <span class="font-extrabold text-amber-300">${order.paymentMethod}</span>
+                    <span class="font-extrabold text-amber-300">${escapeAttr(order.paymentMethod)}</span>
                 </div>
                 <div class="space-y-1 pt-1 text-zinc-200">
                     ${itemsList}
                 </div>
                 <div class="flex justify-between text-zinc-300 pt-1">
-                    <span>Subtotal Sambal (${order.totalQty} Botol):</span>
+                    <span>Subtotal Sambal (${Number(order.totalQty) || 0} Botol):</span>
                     <span class="font-bold">${formatRupiah(order.subtotalFood)}</span>
                 </div>
                 <div class="flex justify-between text-zinc-300">
@@ -2563,7 +2573,7 @@
                                 </span>
                             </div>
                             <div class="mt-2">
-                                <p class="text-xs font-bold text-zinc-300 line-clamp-1">${menu.name.replace('Sambal Bajak ', '')}</p>
+                                <p class="text-xs font-bold text-zinc-300 line-clamp-1">${menu.name.replace(/^sambal bajak\s+/i, '')}</p>
                                 <div class="flex items-baseline gap-1 mt-0.5">
                                     <span class="text-2xl font-extrabold text-amber-400">${count}</span>
                                     <span class="text-xs font-semibold text-zinc-400">Botol</span>
@@ -2586,7 +2596,7 @@
                     appState.orders.forEach((order, index) => {
                         const itemsBadges = order.items.map(i =>
                             `<span class="inline-block bg-zinc-950 border border-amber-500/30 text-zinc-200 text-xs font-semibold px-2 py-0.5 rounded-md mr-1 mb-1">
-                                ${i.name.replace('Sambal Bajak ', '')}: <strong class="text-amber-400">${i.qty}</strong>
+                                ${i.name.replace(/^sambal bajak\s+/i, '')}: <strong class="text-amber-400">${i.qty}</strong>
                             </span>`
                         ).join('');
 
@@ -2794,7 +2804,7 @@
             text += `================================\n\n`;
 
             appState.orders.forEach((o, idx) => {
-                const itemsStr = o.items.map(i => `${i.name.replace('Sambal Bajak ', '')} (${i.qty})`).join(', ');
+                const itemsStr = o.items.map(i => `${i.name.replace(/^sambal bajak\s+/i, '')} (${i.qty})`).join(', ');
                 const shipInfo = o.deliveryMethod === 'Diantar'
                     ? `Diantar ${Number(o.distanceKm).toFixed(1)} km (Ongkir ${formatRupiah(o.shippingCost)})`
                     : 'Diambil di Tempat';
@@ -2907,10 +2917,15 @@
             }
 
             toast.className = `${bgClass} border px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-xs font-bold fade-in pointer-events-auto`;
-            toast.innerHTML = `
-                <i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i>
-                <span>${message}</span>
-            `;
+            const iconEl = document.createElement('i');
+            iconEl.setAttribute('data-lucide', iconName);
+            iconEl.className = 'w-4 h-4 shrink-0';
+
+            const textEl = document.createElement('span');
+            textEl.textContent = String(message || '');
+
+            toast.appendChild(iconEl);
+            toast.appendChild(textEl);
 
             container.appendChild(toast);
             if (window.lucide) lucide.createIcons();
